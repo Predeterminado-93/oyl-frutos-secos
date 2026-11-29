@@ -1,4 +1,4 @@
-import java.util.Properties
+ import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
@@ -42,6 +42,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")

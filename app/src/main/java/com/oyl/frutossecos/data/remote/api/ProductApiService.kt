@@ -1,5 +1,6 @@
 package com.OYL.frutossecos.data.remote.api
 
+import com.OYL.frutossecos.data.remote.dto.RemoteCategoriaCreateRequest
 import com.OYL.frutossecos.data.remote.dto.RemoteCategoriaResponse
 import com.OYL.frutossecos.data.remote.dto.RemoteProductoCreateRequest
 import com.OYL.frutossecos.data.remote.dto.RemoteProductoResponse
@@ -29,4 +30,7 @@ interface ProductApiService {
 
     @GET("api/categorias")
     suspend fun listarCategorias(): Response<List<RemoteCategoriaResponse>>
+
+    @POST("api/categorias")
+    suspend fun crearCategoria(@Body request: RemoteCategoriaCreateRequest): Response<RemoteCategoriaResponse>
 }

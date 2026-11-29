@@ -35,6 +35,11 @@ data class RemoteUsuarioResponse(
 )
 
 // --- Catálogo y Productos ---
+data class RemoteCategoriaCreateRequest(
+    @SerializedName("nombre") val nombre: String,
+    @SerializedName("descripcion") val descripcion: String? = null
+)
+
 data class RemoteCategoriaResponse(
     @SerializedName("id") val id: Long,
     @SerializedName("nombre") val nombre: String,
