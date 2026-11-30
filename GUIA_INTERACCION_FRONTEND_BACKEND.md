@@ -225,11 +225,32 @@ docker ps
 
 ### A. Pruebas Unitarias de la App Android (`app/src/test/`)
 
-1. **Ejecutar todas las pruebas unitarias por terminal** (en la raíz del proyecto):
+Las pruebas unitarias siguen el enfoque de **Kotest (`shouldBe`) + MockK (`mockk`, `every`, `verify`) + `kotlinx-coroutines-test` (`runTest`, `StandardTestDispatcher`)**:
+
+- `app/src/test/java/com/oyl/frutossecos/repository/ProductoRepositoryTest.kt`: prueba `ProductoRepository` simulando `ProductoDao` con MockK.
+- `app/src/test/java/com/oyl/frutossecos/viewmodel/CatalogoViewModelTest.kt`: prueba `CatalogoViewModel` simulando sus repositorios e inyectándolos por constructor.
+
+#### Cómo verlas y ejecutarlas individualmente en Android Studio
+
+1. En el panel izquierdo (**Project**), en la vista **Android**, despliega `app > kotlin+java` y abre el paquete **`com.OYL.frutossecos (test)`** (en disco corresponde a `app/src/test/java/com/oyl/frutossecos/`).
+2. Abre `ProductoRepositoryTest.kt` o `CatalogoViewModelTest.kt`. En el margen izquierdo del editor verás un **triángulo verde (`▶`)**:
+   - El triángulo verde junto a `class ...` ejecuta **todas las pruebas de ese archivo**.
+   - El triángulo verde junto a cada `@Test fun ...` ejecuta **solo esa prueba individual**.
+3. Si haces clic en el triángulo verde y eliges **Run '...' with Coverage**, Android Studio muestra en el panel **Coverage** los porcentajes y marca en el editor las líneas cubiertas (verde) y no cubiertas (rojo).
+4. En la pestaña inferior **Run** verás el árbol con cada prueba ejecutada (`✓` en verde si pasa o `✗` en rojo si falla), y podrás re-ejecutar pruebas individuales desde allí.
+
+#### Cómo ejecutarlas por terminal
+
+1. **Ejecutar todas las pruebas unitarias** (en la raíz del proyecto):
    ```powershell
    .\gradlew.bat testDebugUnitTest
    ```
-2. **Ver reporte visual de resultados (HTML)**:
+2. **Ejecutar una clase o prueba específica**:
+   ```powershell
+   .\gradlew.bat testDebugUnitTest --tests "com.OYL.frutossecos.repository.ProductoRepositoryTest"
+   .\gradlew.bat testDebugUnitTest --tests "com.OYL.frutossecos.viewmodel.CatalogoViewModelTest.alCrearse_cargaLosProductos"
+   ```
+3. **Ver reporte visual de resultados (HTML)**:
    ```powershell
    start app\build\reports\tests\testDebugUnitTest\index.html
    ```
@@ -245,7 +266,7 @@ docker ps
    start app\build\reports\coverage\test\debug\index.html
    ```
 
-> **Desde Android Studio**: también puedes hacer clic derecho sobre la carpeta `app/src/test` y seleccionar **Run 'Tests in ...'** o **Run 'Tests in ...' with Coverage**.
+> **Tip desde Android Studio**: también puedes hacer clic derecho sobre la carpeta `com.OYL.frutossecos (test)` y seleccionar **Run 'Tests in ...'** o **Run 'Tests in ...' with Coverage**.
 
 ### C. Pruebas Unitarias del Backend (Opcional)
 
