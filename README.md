@@ -7,9 +7,33 @@ El proyecto integra una **aplicación móvil Android** de última generación de
 ---
 
 ## Integrantes
+
 * **Piero Galiffa**
 * **Juan Vargas**
 * **Nicolas Rovegno**
+
+---
+
+## Funcionalidades
+
+### Rol Cliente
+
+* **Autenticación y Registro**: Registro de clientes con validación campo por campo y sincronización con `ms-usuarios` (PostgreSQL) + respaldo local en Room.
+* **Catálogo de Productos**: Listado de frutos secos, semillas y deshidratados con filtros por categoría y búsqueda por nombre.
+* **Escáner QR (Cámara)**: Lectura de códigos QR con CameraX + ZXing para identificar productos (`OYL-PROD-<id>`, ID numérico o JSON) y ver su detalle al instante.
+* **Carrito y Compras**: Gestión de cantidades, validación de stock, selección de método de entrega (**Retiro en tienda** o **Despacho a domicilio**) y confirmación de compra registrada en `ms-ventas`.
+* **Pedidos y Notificaciones**: Seguimiento del estado del pedido (`PENDIENTE`, `EN_PREPARACION`, `LISTO_RETIRO`, `ENTREGADO`) y notificaciones locales.
+* **Perfil de Usuario**: Edición de datos de contacto y dirección de entrega.
+
+### Rol Administrador
+
+* **Gestión de Productos**: Creación, edición, activación/desactivación y control de stock mínimo de productos (sincronizado con `ms-productos`).
+* **Gestión de Pedidos**: Visualización de todos los pedidos y actualización de estados (por ejemplo, paso a *En preparación*, *Listo para retirar* y *Entregado*).
+* **Gestión de Clientes**: Consulta del listado de clientes registrados.
+
+### Soporte Offline
+
+* Persistencia local mediante **Room (SQLite)** como respaldo automático cuando no hay conexión con el API Gateway.
 
 ---
 
@@ -64,6 +88,7 @@ flowchart TD
 ## 2. Componentes de la Solución
 
 ### A. Aplicación Móvil Android (`app/`)
+
 * **Lenguaje y UI**: Kotlin 2.2 + Jetpack Compose + Material 3.
 * **Arquitectura**: MVVM (Model-View-ViewModel) con StateFlow y Unidirectional Data Flow.
 * **Cliente de Red**: **Retrofit 2.11 + OkHttp 4.12** configurado en `com.OYL.frutossecos.data.remote`.
@@ -74,6 +99,7 @@ flowchart TD
 * **Firma de APK**: Configuración segura de compilación Release mediante Gradle sin versionar credenciales ni llaves `.jks`.
 
 ### B. Arquitectura Backend de Microservicios (`backend/`)
+
 * **Versiones Homologadas**: Java 21 LTS, Spring Boot 3.3.5, Spring Cloud 2023.0.4 (*Leyton Release Train*).
 * **Módulos Independientes**:
   1. **`eureka-server` (Puerto 8761)**: Servidor Netflix Eureka para registro y monitoreo dinámico.
@@ -128,10 +154,13 @@ docker-compose up --build -d
 ---
 
 ### Opción B: Ejecución Manual Nativa (Paso a Paso)
+
 Abre tu consola o cliente SQL (psql / pgAdmin) y ejecuta el script de inicialización:
+
 ```bash
 psql -U postgres -f backend/init-databases.sql
 ```
+
 *Esto creará las 3 bases de datos: `oyl_usuarios`, `oyl_productos` y `oyl_ventas`.*
 
 ---
@@ -141,44 +170,50 @@ psql -U postgres -f backend/init-databases.sql
 Abre terminales separadas para cada servicio:
 
 1. **Terminal 1 - Eureka Server**:
+
    ```bash
    cd backend/eureka-server
    mvn spring-boot:run
    ```
-   *Verificar en el navegador:* [http://localhost:8761](http://localhost:8761).
 
+   *Verificar en el navegador:* [http://localhost:8761](http://localhost:8761).
 2. **Terminal 2 - Microservicio de Usuarios**:
+
    ```bash
    cd backend/ms-usuarios
    mvn spring-boot:run
    ```
-
 3. **Terminal 3 - Microservicio de Productos**:
+
    ```bash
    cd backend/ms-productos
    mvn spring-boot:run
    ```
-
 4. **Terminal 4 - Microservicio de Ventas**:
+
    ```bash
    cd backend/ms-ventas
    mvn spring-boot:run
    ```
-
 5. **Terminal 5 - API Gateway**:
+
    ```bash
    cd backend/api-gateway
    mvn spring-boot:run
    ```
+
    *Al abrir [http://localhost:8761](http://localhost:8761) verás los 4 servicios registrados en Eureka.*
 
 ---
 
 ### Paso 3: Ejecutar Pruebas Unitarias del Backend
+
 Para compilar todos los microservicios y validar la suite de pruebas unitarias:
+
 ```bash
 mvn -f backend/pom.xml test
 ```
+
 *Todas las pruebas se ejecutan con bases de datos en memoria H2 aisladas, arrojando `BUILD SUCCESS`.*
 
 ---
@@ -219,6 +254,15 @@ El proyecto incluye la configuración para generar el APK de lanzamiento firmado
 4. El APK resultante se encontrará listo en:
    `app/build/outputs/apk/release/app-release.apk`.
 
+### Captura del APK firmado y `.jks`
+
+> [!NOTE]
+> Por seguridad, los archivos `.jks` y `keystore.properties` están excluidos del repositorio en `.gitignore`. Agrega aquí las capturas locales antes de entregar o presentar.
+
+* **Captura del archivo `.jks` y `app-release.apk` generado**:
+  `<!-- Reemplazar con la ruta de tu captura, por ejemplo: ![APK firmado y JKS](docs/captura-apk-jks.png) -->`
+  ![APK firmado y archivo JKS](docs/captura-apk-jks.png)
+
 ---
 
 ## 6. Estructura de Carpetas del Repositorio
@@ -253,30 +297,34 @@ OYL-frutos-secos/
 
 ---
 
-## 7. Catálogo de Endpoints Expuestos (API Gateway :8080)
+## 7. Endpoints Utilizados (API Externa y Microservicios)
 
-| Módulo | Método | Endpoint | Descripción |
-| :--- | :---: | :--- | :--- |
-| **Usuarios** | `POST` | `/api/usuarios/register` | Registro de nuevos clientes con BCrypt. |
-| **Usuarios** | `POST` | `/api/usuarios/login` | Autenticación y generación de token de sesión. |
-| **Usuarios** | `GET` | `/api/usuarios/{id}` | Perfil de usuario por identificador. |
-| **Usuarios** | `GET` | `/api/usuarios` | Lista general de usuarios (requiere permisos). |
-| **Productos** | `GET` | `/api/productos` | Catálogo completo de productos activos. |
-| **Productos** | `GET` | `/api/productos/{id}` | Información detallada de un producto. |
-| **Productos** | `GET` | `/api/productos/categoria/{id}` | Filtrado de productos por categoría. |
-| **Productos** | `GET` | `/api/productos/buscar?q={query}` | Búsqueda por coincidencia de texto. |
-| **Productos** | `POST` | `/api/productos` | Creación de productos en inventario. |
-| **Productos** | `PATCH`| `/api/productos/{id}/stock` | Operaciones de inventario (`DESCONTAR`/`REPONER`). |
-| **Categorías**| `GET` | `/api/categorias` | Lista de categorías de frutos secos. |
-| **Categorías**| `POST` | `/api/categorias` | Registro de nueva categoría. |
-| **Ventas** | `POST` | `/api/ventas` | Registro transaccional de venta con cálculo de total. |
-| **Ventas** | `GET` | `/api/ventas/{id}` | Consulta de orden con detalle de productos. |
-| **Ventas** | `GET` | `/api/ventas/usuario/{usuarioId}` | Historial de compras de un cliente. |
-| **Ventas** | `PATCH`| `/api/ventas/{id}/estado` | Actualización de estado del pedido. |
+* **API Externa**: La aplicación no consume APIs REST externas de terceros; toda la comunicación remota se centraliza a través del **API Gateway propio (`http://<host>:8080`)** hacia los microservicios Spring Boot.
+* **Microservicios (vía API Gateway `:8080`)**:
+
+| Módulo               |  Método  | Endpoint                            | Uso desde Android / Descripción                       |
+| :-------------------- | :-------: | :---------------------------------- | :----------------------------------------------------- |
+| **Usuarios**    | `POST` | `/api/usuarios/register`          | Registro de nuevos clientes con BCrypt.                |
+| **Usuarios**    | `POST` | `/api/usuarios/login`             | Autenticación y generación de token de sesión.      |
+| **Usuarios**    |  `GET`  | `/api/usuarios/{id}`              | Perfil de usuario por identificador.                   |
+| **Usuarios**    |  `GET`  | `/api/usuarios`                   | Lista general de usuarios (requiere permisos).         |
+| **Productos**   |  `GET`  | `/api/productos`                  | Catálogo completo de productos activos.               |
+| **Productos**   |  `GET`  | `/api/productos/{id}`             | Información detallada de un producto.                 |
+| **Productos**   |  `GET`  | `/api/productos/categoria/{id}`   | Filtrado de productos por categoría.                  |
+| **Productos**   |  `GET`  | `/api/productos/buscar?q={query}` | Búsqueda por coincidencia de texto.                   |
+| **Productos**   | `POST` | `/api/productos`                  | Creación de productos en inventario.                  |
+| **Productos**   | `PATCH` | `/api/productos/{id}/stock`       | Operaciones de inventario (`DESCONTAR`/`REPONER`). |
+| **Categorías** |  `GET`  | `/api/categorias`                 | Lista de categorías de frutos secos.                  |
+| **Categorías** | `POST` | `/api/categorias`                 | Registro de nueva categoría.                          |
+| **Ventas**      | `POST` | `/api/ventas`                     | Registro transaccional de venta con cálculo de total. |
+| **Ventas**      |  `GET`  | `/api/ventas/{id}`                | Consulta de orden con detalle de productos.            |
+| **Ventas**      |  `GET`  | `/api/ventas/usuario/{usuarioId}` | Historial de compras de un cliente.                    |
+| **Ventas**      | `PATCH` | `/api/ventas/{id}/estado`         | Actualización de estado del pedido.                   |
 
 ---
 
 ## 8. Seguridad y Buenas Prácticas
+
 * **Sin Credenciales en GitHub**: Las credenciales de base de datos (`.env`) y los certificados de firma Android (`*.jks`, `keystore.properties`) están estrictamente ignorados en `.gitignore`.
 * **Desacoplamiento de Datos (Bounded Contexts)**: Ningún microservicio tiene acceso directo a las tablas de otro microservicio; la información se comparte exclusivamente mediante llamadas HTTP y DTOs serializados en JSON.
 * **Contraseñas Seguras**: Las contraseñas de usuario se almacenan con salt y hashing irreversible mediante `BCryptPasswordEncoder`.

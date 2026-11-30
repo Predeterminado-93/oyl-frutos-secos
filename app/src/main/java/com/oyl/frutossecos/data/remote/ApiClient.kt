@@ -1,3 +1,4 @@
+
 package com.OYL.frutossecos.data.remote
 
 import com.OYL.frutossecos.data.remote.api.AuthApiService
@@ -20,7 +21,25 @@ object ApiClient {
      * Esto permite que dispositivos físicos (como tu teléfono en 192.168.1.21)
      * y también el emulador puedan conectarse directamente al API Gateway en el puerto 8080.
      */
-    private const val BASE_URL = "http://192.168.1.14:8080/"
+    private const val BASE_URL = "http://10.155.224.35:8080/"
+
+    /**
+     * Resuelve rutas relativas del backend (ej: "/api/productos/imagenes/almendras.png")
+     * hacia la URL completa del API Gateway.
+     */
+    fun resolverUrlImagen(url: String?): String {
+        val limpia = url?.trim().orEmpty()
+        if (limpia.isEmpty()) {
+            return "${BASE_URL}api/productos/imagenes/default.png"
+        }
+        if (limpia.startsWith("/")) {
+            return "${BASE_URL.trimEnd('/')}$limpia"
+        }
+        if (!limpia.contains("://")) {
+            return "${BASE_URL}api/productos/imagenes/$limpia"
+        }
+        return limpia
+    }
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

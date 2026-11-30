@@ -211,7 +211,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Almendras crudas",
                     descripcion = "Almendras naturales sin sal, ricas en vitamina E y magnesio.",
-                    fotoUrl = "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400",
+                    fotoUrl = "/api/productos/imagenes/almendras.png",
                     precio = 1200.0,
                     stock = 50,
                     categoria = "Frutos secos"
@@ -219,7 +219,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Nueces peladas",
                     descripcion = "Nueces sin cáscara, fuente de omega-3 y antioxidantes.",
-                    fotoUrl = "https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=400",
+                    fotoUrl = "/api/productos/imagenes/nueces.png",
                     precio = 1800.0,
                     stock = 30,
                     categoria = "Frutos secos"
@@ -227,7 +227,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Semillas de chía",
                     descripcion = "Semillas de chía orgánicas, alto contenido en fibra y proteína.",
-                    fotoUrl = "https://images.unsplash.com/photo-1638257538838-e8bfe24e0a27?w=400",
+                    fotoUrl = "/api/productos/imagenes/chia.png",
                     precio = 900.0,
                     stock = 80,
                     categoria = "Semillas"
@@ -235,7 +235,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Mango deshidratado",
                     descripcion = "Trozos de mango deshidratado sin azúcar añadida. ¡Stock bajo!",
-                    fotoUrl = "https://images.unsplash.com/photo-1609480748849-79e5d0dc0ed6?w=400",
+                    fotoUrl = "/api/productos/imagenes/mango.png",
                     precio = 1100.0,
                     stock = 3,
                     categoria = "Deshidratados"
@@ -243,7 +243,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Pistachos tostados",
                     descripcion = "Pistachos tostados con sal marina, crujientes y sabrosos.",
-                    fotoUrl = "https://images.unsplash.com/photo-1626200924688-e6b3ec6d8a3c?w=400",
+                    fotoUrl = "/api/productos/imagenes/pistachos.png",
                     precio = 2200.0,
                     stock = 4,
                     categoria = "Frutos secos"
@@ -251,7 +251,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ProductoEntity(
                     nombre = "Mix de semillas",
                     descripcion = "Combinación de semillas de girasol, zapallo y sésamo.",
-                    fotoUrl = "https://images.unsplash.com/photo-1515867560007-93d2a0b6e27b?w=400",
+                    fotoUrl = "/api/productos/imagenes/mix_semillas.png",
                     precio = 750.0,
                     stock = 60,
                     categoria = "Semillas"

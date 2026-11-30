@@ -20,4 +20,7 @@ interface AuthApiService {
 
     @GET("api/usuarios/{id}")
     suspend fun obtenerPerfil(@Path("id") id: Long): Response<RemoteUsuarioResponse>
+
+    @GET("api/usuarios")
+    suspend fun listarUsuarios(): Response<List<RemoteUsuarioResponse>>
 }

@@ -1,4 +1,4 @@
-import java.util.Properties
+ import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
@@ -42,6 +42,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")
@@ -57,6 +60,11 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
     }
 }
 
@@ -119,6 +127,9 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation("io.kotest:kotest-assertions-core:5.9.1")
+    testImplementation("io.mockk:mockk:1.14.5")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

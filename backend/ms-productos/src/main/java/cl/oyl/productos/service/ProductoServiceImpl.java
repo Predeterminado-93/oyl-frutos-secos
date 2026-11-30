@@ -36,7 +36,7 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setDescripcion(dto.descripcion());
         producto.setPrecio(dto.precio());
         producto.setStock(dto.stock());
-        producto.setImagenUrl(dto.imagenUrl());
+        producto.setImagenUrl(resolverImagenBackend(dto.nombre(), dto.imagenUrl()));
         producto.setCategoria(categoria);
         producto.setActivo(true);
 
@@ -105,10 +105,27 @@ public class ProductoServiceImpl implements ProductoService {
             p.getDescripcion(),
             p.getPrecio(),
             p.getStock(),
-            p.getImagenUrl(),
+            resolverImagenBackend(p.getNombre(), p.getImagenUrl()),
             catId,
             catNombre,
             p.getActivo()
         );
+    }
+
+    private String resolverImagenBackend(String nombre, String imagenUrl) {
+        if (imagenUrl != null && !imagenUrl.isBlank()
+            && !imagenUrl.startsWith("content://")
+            && !imagenUrl.startsWith("file://")
+            && !imagenUrl.contains("images.unsplash.com")) {
+            return imagenUrl;
+        }
+        String n = nombre != null ? nombre.toLowerCase() : "";
+        if (n.contains("almendra")) return "/api/productos/imagenes/almendras.png";
+        if (n.contains("nuez") || n.contains("nueces")) return "/api/productos/imagenes/nueces.png";
+        if (n.contains("chia") || n.contains("chía")) return "/api/productos/imagenes/chia.png";
+        if (n.contains("mango")) return "/api/productos/imagenes/mango.png";
+        if (n.contains("pistacho")) return "/api/productos/imagenes/pistachos.png";
+        if (n.contains("mix") || n.contains("semilla")) return "/api/productos/imagenes/mix_semillas.png";
+        return "/api/productos/imagenes/default.png";
     }
 }

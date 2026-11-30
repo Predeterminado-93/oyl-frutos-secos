@@ -778,7 +778,7 @@ private fun ProductoDestacadoCard(producto: ProductoEntity) {
     ) {
         Column {
             AsyncImage(
-                model = producto.fotoUrl,
+                model = com.OYL.frutossecos.data.remote.ApiClient.resolverUrlImagen(producto.fotoUrl),
                 contentDescription = producto.nombre,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

@@ -24,12 +24,21 @@ data class CatalogoUiState(
     val aviso: AvisoUi? = null
 )
 
-class CatalogoViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val carritoRepository = CarritoRepository(db.carritoDao(), db.productoDao())
-    private val productoRepository = ProductoRepository(db.productoDao())
+class CatalogoViewModel(
+    application: Application,
+    private val productoRepository: ProductoRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        ProductoRepository(db.productoDao())
+    },
+    private val usuarioRepository: UsuarioRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        UsuarioRepository(db.usuarioDao())
+    },
+    private val carritoRepository: CarritoRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        CarritoRepository(db.carritoDao(), db.productoDao())
+    }
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(CatalogoUiState())
     val uiState: StateFlow<CatalogoUiState> = _uiState.asStateFlow()

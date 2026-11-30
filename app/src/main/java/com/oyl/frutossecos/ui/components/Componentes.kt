@@ -20,10 +20,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.OYL.frutossecos.data.remote.ApiClient
 import com.OYL.frutossecos.ui.theme.BrownDark
 import com.OYL.frutossecos.ui.theme.WarmTan
 
-/** Foto de producto (URL remota o URI local). Mientras carga se ve un fondo tostado. */
+/** Foto de producto servida desde el backend (o fallback por defecto). Mientras carga se ve un fondo tostado. */
 @Composable
 fun FotoProducto(
     url: String,
@@ -32,7 +33,7 @@ fun FotoProducto(
     contentScale: ContentScale = ContentScale.Crop
 ) {
     AsyncImage(
-        model = url,
+        model = ApiClient.resolverUrlImagen(url),
         contentDescription = descripcion,
         contentScale = contentScale,
         modifier = modifier.background(WarmTan.copy(alpha = 0.35f))

@@ -28,7 +28,7 @@ class ProductoRepository(private val productoDao: ProductoDao) {
                         id = r.id.toInt(),
                         nombre = r.nombre,
                         descripcion = r.descripcion ?: "",
-                        fotoUrl = r.imagenUrl ?: "",
+                        fotoUrl = ApiClient.resolverUrlImagen(r.imagenUrl),
                         precio = r.precio,
                         stock = r.stock,
                         categoria = r.categoriaNombre ?: "Sin categoría",
