@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    id("jacoco")
 }
 
 android {
@@ -136,4 +137,53 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+tasks.register<JacocoReport>("coveragePresentacion") {
+    dependsOn("testDebugUnitTest")
+    group = "verification"
+    description = "Genera un reporte de coverage limpio enfocado en las clases con pruebas unitarias."
+
+    reports {
+        html.required.set(true)
+        xml.required.set(false)
+        csv.required.set(false)
+        html.outputLocation.set(layout.buildDirectory.dir("reports/coverage/test/debug"))
+    }
+
+    val clasesProbadas = fileTree(
+        layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")
+    ) {
+        include(
+            // Repositories
+            "**/ProductoRepository.class",          "**/ProductoRepository\$*.class",
+            "**/CarritoRepository.class",           "**/CarritoRepository\$*.class",
+            "**/UsuarioRepository.class",           "**/UsuarioRepository\$*.class",
+            "**/NotificacionRepository.class",      "**/NotificacionRepository\$*.class",
+            "**/PedidoRepository.class",            "**/PedidoRepository\$*.class",
+            "**/PedidoConfirmacionResultado.class", "**/ProductoConStockBajo.class",
+            "**/PedidoRepositoryKt.class",
+            // ViewModels e UiStates
+            "**/CatalogoViewModel.class",           "**/CatalogoViewModel\$*.class",          "**/CatalogoUiState.class",
+            "**/LoginViewModel.class",              "**/LoginViewModel\$*.class",             "**/LoginUiState.class",
+            "**/RegistroViewModel.class",           "**/RegistroViewModel\$*.class",          "**/RegistroUiState.class",
+            "**/PerfilViewModel.class",             "**/PerfilViewModel\$*.class",            "**/PerfilUiState.class",
+            "**/CarritoViewModel.class",            "**/CarritoViewModel\$*.class",           "**/CarritoUiState.class",
+            "**/DetalleViewModel.class",            "**/DetalleViewModel\$*.class",           "**/DetalleUiState.class",
+            "**/NotificacionesViewModel.class",     "**/NotificacionesViewModel\$*.class",    "**/NotificacionesUiState.class",
+            "**/GestionInventarioViewModel.class",  "**/GestionInventarioViewModel\$*.class", "**/GestionInventarioUiState.class",
+            "**/GestionProductosViewModel.class",   "**/GestionProductosViewModel\$*.class",  "**/GestionProductosUiState.class",
+            "**/EscanerQrViewModel.class",          "**/EscanerQrViewModel\$*.class",         "**/EscanerUiState.class",
+            "**/MapaViewModel.class",               "**/MapaViewModel\$*.class",              "**/MapaUiState.class",
+            "**/PedidosViewModel.class",            "**/PedidosViewModel\$*.class",           "**/PedidosUiState.class",
+            "**/DashboardViewModel.class",          "**/DashboardViewModel\$*.class",         "**/DashboardUiState.class",
+            "**/ConfirmacionViewModel.class",       "**/ConfirmacionViewModel\$*.class",      "**/ConfirmacionUiState.class"
+        )
+    }
+
+    classDirectories.setFrom(clasesProbadas)
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(
+        layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+    )
 }

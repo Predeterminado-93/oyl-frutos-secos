@@ -3,6 +3,7 @@ package com.OYL.frutossecos.ui.screens.mapa
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.OYL.frutossecos.data.local.dao.PuntoRetiroDao
 import com.OYL.frutossecos.data.local.db.AppDatabase
 import com.OYL.frutossecos.data.local.entities.PuntoRetiroEntity
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +19,11 @@ data class MapaUiState(
     val isLoading: Boolean = true
 )
 
-class MapaViewModel(application: Application) : AndroidViewModel(application) {
+class MapaViewModel @JvmOverloads constructor(
+    application: Application,
+    private val puntoRetiroDao: PuntoRetiroDao = AppDatabase.getDatabase(application).puntoRetiroDao()
+) : AndroidViewModel(application) {
 
-    private val db = AppDatabase.getDatabase(application)
     private val _uiState = MutableStateFlow(MapaUiState())
     val uiState: StateFlow<MapaUiState> = _uiState.asStateFlow()
 
@@ -30,7 +33,7 @@ class MapaViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun cargarPuntos() {
         viewModelScope.launch {
-            db.puntoRetiroDao().todosLosPuntos().collect { lista ->
+            puntoRetiroDao.todosLosPuntos().collect { lista ->
                 _uiState.update { state ->
                     state.copy(
                         puntos = lista,

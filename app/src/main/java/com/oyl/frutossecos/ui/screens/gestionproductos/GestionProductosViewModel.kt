@@ -34,9 +34,10 @@ data class GestionProductosUiState(
     val guardando: Boolean = false
 )
 
-class GestionProductosViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val productoDao = AppDatabase.getDatabase(application).productoDao()
+class GestionProductosViewModel @JvmOverloads constructor(
+    application: Application,
+    private val productoDao: com.OYL.frutossecos.data.local.dao.ProductoDao = AppDatabase.getDatabase(application).productoDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(GestionProductosUiState())
     val uiState: StateFlow<GestionProductosUiState> = _uiState.asStateFlow()

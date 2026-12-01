@@ -23,11 +23,16 @@ data class CarritoUiState(
     val subtotal: Double get() = items.sumOf { it.productoPrecio * it.cantidad }
 }
 
-class CarritoViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val carritoRepository = CarritoRepository(db.carritoDao(), db.productoDao())
+class CarritoViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    ),
+    private val carritoRepository: CarritoRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        CarritoRepository(db.carritoDao(), db.productoDao())
+    }
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(CarritoUiState())
     val uiState: StateFlow<CarritoUiState> = _uiState.asStateFlow()

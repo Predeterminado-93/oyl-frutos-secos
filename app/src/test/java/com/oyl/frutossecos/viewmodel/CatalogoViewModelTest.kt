@@ -2,12 +2,15 @@ package com.OYL.frutossecos.viewmodel
 
 import android.app.Application
 import com.OYL.frutossecos.data.local.entities.ProductoEntity
+import com.OYL.frutossecos.data.local.entities.UsuarioEntity
 import com.OYL.frutossecos.data.repository.CarritoRepository
 import com.OYL.frutossecos.data.repository.ProductoRepository
 import com.OYL.frutossecos.data.repository.UsuarioRepository
 import com.OYL.frutossecos.ui.screens.catalogo.CatalogoViewModel
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -140,5 +143,52 @@ class CatalogoViewModelTest {
 
         // Verificar — isLoading debe ser false una vez que llegan los datos
         viewModel.uiState.value.isLoading shouldBe false
+    }
+
+    @Test
+    fun refrescar_sincronizaDesdeBackend() = runTest {
+        // Preparar
+        every { productoRepo.todosActivos() } returns flowOf(productosDePrueba)
+        every { usuarioRepo.obtenerUsuarioActivoFlow() } returns flowOf(null)
+        val viewModel = crearViewModel()
+        advanceUntilIdle()
+
+        // Actuar
+        viewModel.refrescar()
+        advanceUntilIdle()
+
+        // Verificar
+        coVerify(atLeast = 2) { productoRepo.sincronizarDesdeBackend() }
+    }
+
+    @Test
+    fun agregarAlCarrito_sinYConUsuario_actualizaAviso() = runTest {
+        // Preparar
+        val usuario = UsuarioEntity(
+            id = 1, nombre = "Ana", alias = "ana", email = "ana@oyl.cl",
+            password = "123", telefono = "123", direccion = "Dir", rol = "CLIENTE", sesionActiva = true
+        )
+        every { productoRepo.todosActivos() } returns flowOf(productosDePrueba)
+        every { usuarioRepo.obtenerUsuarioActivoFlow() } returns flowOf(usuario)
+        coEvery { usuarioRepo.obtenerUsuarioActivo() } returns null andThen usuario
+        coEvery { carritoRepo.agregar(1, productosDePrueba.first(), 1) } returns Result.success(Unit)
+        val viewModel = crearViewModel()
+        advanceUntilIdle()
+
+        // Actuar 1 (sin sesión)
+        viewModel.agregarAlCarrito(productosDePrueba.first())
+        advanceUntilIdle()
+        viewModel.uiState.value.aviso?.texto shouldBe "Inicia sesión para agregar productos al carrito."
+
+        // Actuar 2 (limpiar aviso y con sesión)
+        viewModel.avisoMostrado()
+        viewModel.uiState.value.aviso shouldBe null
+
+        viewModel.agregarAlCarrito(productosDePrueba.first())
+        advanceUntilIdle()
+
+        // Verificar
+        viewModel.uiState.value.aviso?.exito shouldBe true
+        viewModel.uiState.value.esAdmin shouldBe false
     }
 }

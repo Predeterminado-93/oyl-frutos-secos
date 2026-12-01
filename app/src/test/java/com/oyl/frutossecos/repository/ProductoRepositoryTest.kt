@@ -2,15 +2,24 @@ package com.OYL.frutossecos.repository
 
 import com.OYL.frutossecos.data.local.dao.ProductoDao
 import com.OYL.frutossecos.data.local.entities.ProductoEntity
+import com.OYL.frutossecos.data.remote.ApiClient
+import com.OYL.frutossecos.data.remote.api.ProductApiService
+import com.OYL.frutossecos.data.remote.dto.RemoteProductoResponse
 import com.OYL.frutossecos.data.repository.ProductoRepository
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
+import retrofit2.Response
 
 /**
  * Pruebas unitarias del repositorio de productos.
@@ -89,5 +98,68 @@ class ProductoRepositoryTest {
 
         // Verificar
         resultado.all { it.activo } shouldBe true
+    }
+
+    @Test
+    fun sincronizarDesdeBackend_sinConexion_noLanzaExcepcion() = runTest {
+        // Preparar
+        mockkObject(ApiClient)
+        val service = mockk<ProductApiService>()
+        every { ApiClient.productService } returns service
+        coEvery { service.listarProductos() } throws RuntimeException("Sin conexión")
+
+        // Actuar
+        repository.sincronizarDesdeBackend()
+
+        // Verificar — no interrumpe el flujo
+        verify(exactly = 0) { productoDao.todosActivos() }
+        unmockkObject(ApiClient)
+    }
+
+    @Test
+    fun sincronizarDesdeBackend_respuestaExitosa_insertaEnRoom() = runTest {
+        // Preparar
+        mockkObject(ApiClient)
+        val service = mockk<ProductApiService>()
+        every { ApiClient.productService } returns service
+        val remotos = listOf(
+            RemoteProductoResponse(
+                id = 10L, nombre = "Nueces", descripcion = null,
+                precio = 2500.0, stock = 12, imagenUrl = "/img/nueces.png",
+                categoriaId = 1L, categoriaNombre = null, activo = true
+            )
+        )
+        coEvery { service.listarProductos() } returns Response.success(remotos)
+        coEvery { productoDao.insertarTodos(any()) } returns Unit
+
+        // Actuar
+        repository.sincronizarDesdeBackend()
+
+        // Verificar
+        coVerify(exactly = 1) {
+            productoDao.insertarTodos(match { lista ->
+                lista.size == 1 &&
+                    lista[0].id == 10 &&
+                    lista[0].categoria == "Sin categoría" &&
+                    lista[0].fotoUrl.endsWith("/img/nueces.png")
+            })
+        }
+        unmockkObject(ApiClient)
+    }
+
+    @Test
+    fun sincronizarDesdeBackend_respuestaError_noInsertaEnRoom() = runTest {
+        // Preparar
+        mockkObject(ApiClient)
+        val service = mockk<ProductApiService>()
+        every { ApiClient.productService } returns service
+        coEvery { service.listarProductos() } returns Response.error(500, "Error".toResponseBody())
+
+        // Actuar
+        repository.sincronizarDesdeBackend()
+
+        // Verificar
+        coVerify(exactly = 0) { productoDao.insertarTodos(any()) }
+        unmockkObject(ApiClient)
     }
 }

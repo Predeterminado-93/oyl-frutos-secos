@@ -3,6 +3,9 @@ package com.OYL.frutossecos.ui.screens.dashboard
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.OYL.frutossecos.data.local.dao.PedidoDao
+import com.OYL.frutossecos.data.local.dao.ProductoDao
+import com.OYL.frutossecos.data.local.dao.UsuarioDao
 import com.OYL.frutossecos.data.local.db.AppDatabase
 import com.OYL.frutossecos.data.local.entities.PedidoEntity
 import com.OYL.frutossecos.data.local.entities.ProductoEntity
@@ -20,9 +23,13 @@ data class DashboardUiState(
     val isLoading: Boolean = true
 )
 
-class DashboardViewModel(application: Application) : AndroidViewModel(application) {
+class DashboardViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioDao: UsuarioDao = AppDatabase.getDatabase(application).usuarioDao(),
+    private val productoDao: ProductoDao = AppDatabase.getDatabase(application).productoDao(),
+    private val pedidoDao: PedidoDao = AppDatabase.getDatabase(application).pedidoDao()
+) : AndroidViewModel(application) {
 
-    private val db = AppDatabase.getDatabase(application)
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
@@ -33,7 +40,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private fun cargarDatos() {
         viewModelScope.launch {
             // Cargar usuario activo de SQLite
-            db.usuarioDao().usuarioActivo().collect { user ->
+            usuarioDao.usuarioActivo().collect { user ->
                 val esAdmin = user?.rol == "ADMIN"
                 _uiState.update { it.copy(usuario = user, esAdmin = esAdmin) }
 
@@ -47,7 +54,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun observarProductos() {
         viewModelScope.launch {
-            db.productoDao().todosActivos().collect { lista ->
+            productoDao.todosActivos().collect { lista ->
                 val destacados = lista.take(5)
                 val stockBajo = lista.filter { it.stock <= 5 }
                 _uiState.update {
@@ -64,11 +71,11 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private fun observarPedidos(usuarioId: Int, esAdmin: Boolean) {
         viewModelScope.launch {
             if (esAdmin) {
-                db.pedidoDao().pedidosPendientes().collect { pendientes ->
+                pedidoDao.pedidosPendientes().collect { pendientes ->
                     _uiState.update { it.copy(pedidosPendientesAdmin = pendientes) }
                 }
             } else {
-                db.pedidoDao().pedidosPorUsuario(usuarioId).collect { misPedidos ->
+                pedidoDao.pedidosPorUsuario(usuarioId).collect { misPedidos ->
                     _uiState.update { it.copy(pedidosRecientes = misPedidos) }
                 }
             }

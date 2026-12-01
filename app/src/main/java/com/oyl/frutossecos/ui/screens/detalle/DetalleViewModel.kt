@@ -3,6 +3,7 @@ package com.OYL.frutossecos.ui.screens.detalle
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.OYL.frutossecos.data.local.dao.ProductoDao
 import com.OYL.frutossecos.data.local.db.AppDatabase
 import com.OYL.frutossecos.data.local.entities.ProductoEntity
 import com.OYL.frutossecos.data.repository.CarritoRepository
@@ -22,11 +23,17 @@ data class DetalleUiState(
     val aviso: AvisoUi? = null
 )
 
-class DetalleViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val carritoRepository = CarritoRepository(db.carritoDao(), db.productoDao())
+class DetalleViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    ),
+    private val carritoRepository: CarritoRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        CarritoRepository(db.carritoDao(), db.productoDao())
+    },
+    private val productoDao: ProductoDao = AppDatabase.getDatabase(application).productoDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(DetalleUiState())
     val uiState: StateFlow<DetalleUiState> = _uiState.asStateFlow()
@@ -35,7 +42,7 @@ class DetalleViewModel(application: Application) : AndroidViewModel(application)
         if (_uiState.value.producto?.id == productoId) return
         viewModelScope.launch {
             val usuario = usuarioRepository.obtenerUsuarioActivo()
-            val producto = db.productoDao().obtenerPorId(productoId)
+            val producto = productoDao.obtenerPorId(productoId)
             _uiState.update {
                 it.copy(
                     producto = producto?.takeIf { p -> p.activo },

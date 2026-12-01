@@ -24,7 +24,7 @@ data class CatalogoUiState(
     val aviso: AvisoUi? = null
 )
 
-class CatalogoViewModel(
+class CatalogoViewModel @JvmOverloads constructor(
     application: Application,
     private val productoRepository: ProductoRepository = run {
         val db = AppDatabase.getDatabase(application)

@@ -4,6 +4,7 @@ package com.OYL.frutossecos.ui.screens.notificaciones
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.OYL.frutossecos.data.local.dao.UsuarioDao
 import com.OYL.frutossecos.data.local.db.AppDatabase
 import com.OYL.frutossecos.data.local.entities.NotificacionEntity
 import com.OYL.frutossecos.data.repository.NotificacionRepository
@@ -23,10 +24,13 @@ data class NotificacionesUiState(
     val error: String? = null
 )
 
-class NotificacionesViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val repository = NotificacionRepository(db.notificacionDao())
+class NotificacionesViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: NotificacionRepository = NotificacionRepository(
+        AppDatabase.getDatabase(application).notificacionDao()
+    ),
+    private val usuarioDao: UsuarioDao = AppDatabase.getDatabase(application).usuarioDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(NotificacionesUiState())
     val uiState: StateFlow<NotificacionesUiState> = _uiState.asStateFlow()
@@ -41,7 +45,7 @@ class NotificacionesViewModel(application: Application) : AndroidViewModel(appli
 
     private fun observarUsuarioActivo() {
         viewModelScope.launch {
-            db.usuarioDao().usuarioActivo().collect { usuario ->
+            usuarioDao.usuarioActivo().collect { usuario ->
                 if (usuario?.id != usuarioIdActual) {
                     observacionNotificaciones?.cancel()
                     observacionNoLeidas?.cancel()

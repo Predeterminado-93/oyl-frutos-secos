@@ -28,14 +28,14 @@ data class GestionInventarioUiState(
     val guardando: Boolean = false
 )
 
-class GestionInventarioViewModel(application: Application) :
-    AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val productoDao = db.productoDao()
-    private val movimientoDao = db.movimientoInventarioDao()
-    private val notificacionDao = db.notificacionDao()
-    private val usuarioDao = db.usuarioDao()
+class GestionInventarioViewModel @JvmOverloads constructor(
+    application: Application,
+    private val db: AppDatabase = AppDatabase.getDatabase(application),
+    private val productoDao: com.OYL.frutossecos.data.local.dao.ProductoDao = db.productoDao(),
+    private val movimientoDao: com.OYL.frutossecos.data.local.dao.MovimientoInventarioDao = db.movimientoInventarioDao(),
+    private val notificacionDao: com.OYL.frutossecos.data.local.dao.NotificacionDao = db.notificacionDao(),
+    private val usuarioDao: com.OYL.frutossecos.data.local.dao.UsuarioDao = db.usuarioDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(GestionInventarioUiState())
     val uiState: StateFlow<GestionInventarioUiState> = _uiState.asStateFlow()

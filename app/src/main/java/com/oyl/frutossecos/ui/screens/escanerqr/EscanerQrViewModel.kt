@@ -26,10 +26,11 @@ data class EscanerUiState(
     val aviso: AvisoUi? = null
 )
 
-class EscanerQrViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
+class EscanerQrViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(AppDatabase.getDatabase(application).usuarioDao()),
+    private val productoDao: com.OYL.frutossecos.data.local.dao.ProductoDao = AppDatabase.getDatabase(application).productoDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(EscanerUiState())
     val uiState: StateFlow<EscanerUiState> = _uiState.asStateFlow()
@@ -52,7 +53,7 @@ class EscanerQrViewModel(application: Application) : AndroidViewModel(applicatio
 
         viewModelScope.launch {
             val id = extraerId(texto)
-            val producto = id?.let { db.productoDao().obtenerPorId(it) }?.takeIf { it.activo }
+            val producto = id?.let { productoDao.obtenerPorId(it) }?.takeIf { it.activo }
 
             if (producto == null) {
                 _uiState.update {
@@ -92,7 +93,7 @@ class EscanerQrViewModel(application: Application) : AndroidViewModel(applicatio
         val producto = state.productoEncontrado ?: return
         if (!state.esAdmin) return
         viewModelScope.launch {
-            db.productoDao().actualizarStock(producto.id, state.nuevoStock)
+            productoDao.actualizarStock(producto.id, state.nuevoStock)
             _uiState.update {
                 it.copy(
                     productoEncontrado = producto.copy(stock = state.nuevoStock),

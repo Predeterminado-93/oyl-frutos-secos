@@ -25,16 +25,17 @@ data class PerfilUiState(
     val error: String? = null
 )
 
-class PerfilViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository: UsuarioRepository
+class PerfilViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    )
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(PerfilUiState())
     val uiState: StateFlow<PerfilUiState> = _uiState.asStateFlow()
 
     init {
-        val database = AppDatabase.getDatabase(application)
-        repository = UsuarioRepository(database.usuarioDao())
         cargarPerfil()
     }
 

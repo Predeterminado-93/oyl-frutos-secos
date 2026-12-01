@@ -27,12 +27,16 @@ data class PedidosUiState(
     val mensaje: String? = null
 )
 
-class PedidosViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val pedidoDao = db.pedidoDao()
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val notificacionRepository = NotificacionRepository(db.notificacionDao())
+class PedidosViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    ),
+    private val notificacionRepository: NotificacionRepository = NotificacionRepository(
+        AppDatabase.getDatabase(application).notificacionDao()
+    ),
+    private val pedidoDao: com.OYL.frutossecos.data.local.dao.PedidoDao = AppDatabase.getDatabase(application).pedidoDao()
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(PedidosUiState())
     val uiState: StateFlow<PedidosUiState> = _uiState.asStateFlow()

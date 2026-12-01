@@ -5,6 +5,8 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.OYL.frutossecos.data.local.dao.PuntoRetiroDao
+import com.OYL.frutossecos.data.local.dao.UsuarioDao
 import com.OYL.frutossecos.data.local.db.AppDatabase
 import com.OYL.frutossecos.data.local.entities.CarritoItemEntity
 import com.OYL.frutossecos.data.local.entities.NotificacionEntity
@@ -45,13 +47,24 @@ data class ConfirmacionUiState(
         get() = subtotal + costoDespacho
 }
 
-class ConfirmacionViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val db = AppDatabase.getDatabase(application)
-    private val usuarioRepository = UsuarioRepository(db.usuarioDao())
-    private val carritoRepository = CarritoRepository(db.carritoDao(), db.productoDao())
-    private val pedidoRepository = PedidoRepository(db)
-    private val notificacionRepository = NotificacionRepository(db.notificacionDao())
+class ConfirmacionViewModel @JvmOverloads constructor(
+    application: Application,
+    private val usuarioRepository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    ),
+    private val carritoRepository: CarritoRepository = run {
+        val db = AppDatabase.getDatabase(application)
+        CarritoRepository(db.carritoDao(), db.productoDao())
+    },
+    private val pedidoRepository: PedidoRepository = PedidoRepository(
+        AppDatabase.getDatabase(application)
+    ),
+    private val notificacionRepository: NotificacionRepository = NotificacionRepository(
+        AppDatabase.getDatabase(application).notificacionDao()
+    ),
+    private val puntoRetiroDao: PuntoRetiroDao = AppDatabase.getDatabase(application).puntoRetiroDao(),
+    private val usuarioDao: UsuarioDao = AppDatabase.getDatabase(application).usuarioDao()
+) : AndroidViewModel(application) {
 
     private var usuarioActual: UsuarioEntity? = null
 
@@ -65,7 +78,7 @@ class ConfirmacionViewModel(application: Application) : AndroidViewModel(applica
 
     private fun cargarPuntos() {
         viewModelScope.launch {
-            db.puntoRetiroDao().todosLosPuntos().collect { lista ->
+            puntoRetiroDao.todosLosPuntos().collect { lista ->
                 _uiState.update { s ->
                     s.copy(
                         puntos = lista,
@@ -197,7 +210,7 @@ class ConfirmacionViewModel(application: Application) : AndroidViewModel(applica
 
                     if (resultado.productosConStockBajo.isNotEmpty()) {
                         try {
-                            val administrador = db.usuarioDao().obtenerPorAlias("admin")
+                            val administrador = usuarioDao.obtenerPorAlias("admin")
 
                             if (administrador != null) {
                                 resultado.productosConStockBajo.forEach { producto ->

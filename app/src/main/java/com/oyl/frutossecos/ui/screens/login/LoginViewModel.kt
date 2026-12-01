@@ -23,15 +23,17 @@ data class LoginUiState(
     val usuarioAutenticado: UsuarioEntity? = null
 )
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository: UsuarioRepository
+class LoginViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    )
+) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     init {
-        val database = AppDatabase.getDatabase(application)
-        repository = UsuarioRepository(database.usuarioDao())
+        // No-op; repository injected above
     }
 
     fun onAliasChanged(nuevoAlias: String) {

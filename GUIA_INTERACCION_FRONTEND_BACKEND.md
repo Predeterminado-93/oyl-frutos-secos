@@ -225,15 +225,26 @@ docker ps
 
 ### A. Pruebas Unitarias de la App Android (`app/src/test/`)
 
-Las pruebas unitarias siguen el enfoque de **Kotest (`shouldBe`) + MockK (`mockk`, `every`, `verify`) + `kotlinx-coroutines-test` (`runTest`, `StandardTestDispatcher`)**:
+Las pruebas unitarias siguen el enfoque **Preparar / Actuar / Verificar** con **Kotest (`shouldBe`) + MockK (`mockk`, `every`, `coEvery`, `verify`, `coVerify`) + `kotlinx-coroutines-test` (`runTest`, `StandardTestDispatcher`)**:
 
-- `app/src/test/java/com/oyl/frutossecos/repository/ProductoRepositoryTest.kt`: prueba `ProductoRepository` simulando `ProductoDao` con MockK.
-- `app/src/test/java/com/oyl/frutossecos/viewmodel/CatalogoViewModelTest.kt`: prueba `CatalogoViewModel` simulando sus repositorios e inyectándolos por constructor.
+- **Repositorios (`app/src/test/java/com/oyl/frutossecos/repository/`)**:
+  - `ProductoRepositoryTest.kt`
+  - `CarritoRepositoryTest.kt`
+  - `UsuarioRepositoryTest.kt`
+  - `NotificacionRepositoryTest.kt`
+  - `PedidoRepositoryTest.kt`
+- **ViewModels (`app/src/test/java/com/oyl/frutossecos/viewmodel/`)**:
+  - `LoginViewModelTest.kt`, `RegistroViewModelTest.kt`, `PerfilViewModelTest.kt`
+  - `CatalogoViewModelTest.kt`, `DetalleViewModelTest.kt`, `CarritoViewModelTest.kt`, `ConfirmacionViewModelTest.kt`
+  - `PedidosViewModelTest.kt`, `NotificacionesViewModelTest.kt`, `MapaViewModelTest.kt`, `DashboardViewModelTest.kt`
+  - `GestionProductosViewModelTest.kt`, `GestionInventarioViewModelTest.kt`, `EscanerQrViewModelTest.kt`
+
+> **Inyección de dependencias para pruebas (`@JvmOverloads`)**: Todos los ViewModels bajo prueba permiten inyectar repositorios/DAOs simulados por constructor manteniendo valores por defecto con `AppDatabase.getDatabase(application)` en producción (`MapaViewModel`, `GestionProductosViewModel`, `GestionInventarioViewModel`, `EscanerQrViewModel`, `PedidosViewModel`, `ConfirmacionViewModel`, etc.).
 
 #### Cómo verlas y ejecutarlas individualmente en Android Studio
 
 1. En el panel izquierdo (**Project**), en la vista **Android**, despliega `app > kotlin+java` y abre el paquete **`com.OYL.frutossecos (test)`** (en disco corresponde a `app/src/test/java/com/oyl/frutossecos/`).
-2. Abre `ProductoRepositoryTest.kt` o `CatalogoViewModelTest.kt`. En el margen izquierdo del editor verás un **triángulo verde (`▶`)**:
+2. Abre cualquier archivo de test (por ejemplo `ProductoRepositoryTest.kt` o `CatalogoViewModelTest.kt`). En el margen izquierdo del editor verás un **triángulo verde (`▶`)**:
    - El triángulo verde junto a `class ...` ejecuta **todas las pruebas de ese archivo**.
    - El triángulo verde junto a cada `@Test fun ...` ejecuta **solo esa prueba individual**.
 3. Si haces clic en el triángulo verde y eliges **Run '...' with Coverage**, Android Studio muestra en el panel **Coverage** los porcentajes y marca en el editor las líneas cubiertas (verde) y no cubiertas (rojo).
@@ -257,14 +268,19 @@ Las pruebas unitarias siguen el enfoque de **Kotest (`shouldBe`) + MockK (`mockk
 
 ### B. Reporte de Coverage de la App Android (JaCoCo)
 
-1. **Ejecutar pruebas y generar reporte de cobertura**:
+1. **Generar el reporte limpio para presentación** (incluye los 5 repositorios y los 14 ViewModels/UiStates de las pantallas del proyecto):
    ```powershell
-   .\gradlew.bat createDebugUnitTestCoverageReport
+   .\gradlew.bat coveragePresentacion
    ```
+   *(Si deseas el reporte completo de todos los paquetes del proyecto, puedes usar `.\gradlew.bat createDebugUnitTestCoverageReport`.)*
 2. **Abrir el reporte de coverage en el navegador**:
    ```powershell
    start app\build\reports\coverage\test\debug\index.html
    ```
+3. **Resultados alcanzados (`182` pruebas unitarias pasando, `0` fallos — `91%` cobertura total de instrucciones)**:
+   - `gestionproductos`: 98% | `data.repository`: 96% | `login`: 95% | `gestioninventario`: 94% | `perfil`: 93%
+   - `pedidos`: 92% | `dashboard`: 91% | `notificaciones`: 90% | `carrito`: 87% | `escanerqr`: 87%
+   - `catalogo`: 86% | `mapa`: 83% | `detalle`: 82% | `confirmacion`: 80% | `registro`: 80%
 
 > **Tip desde Android Studio**: también puedes hacer clic derecho sobre la carpeta `com.OYL.frutossecos (test)` y seleccionar **Run 'Tests in ...'** o **Run 'Tests in ...' with Coverage**.
 

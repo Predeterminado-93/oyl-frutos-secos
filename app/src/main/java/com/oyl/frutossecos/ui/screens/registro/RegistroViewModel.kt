@@ -34,15 +34,17 @@ data class RegistroUiState(
     val registroExitoso: Boolean = false
 )
 
-class RegistroViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository: UsuarioRepository
+class RegistroViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: UsuarioRepository = UsuarioRepository(
+        AppDatabase.getDatabase(application).usuarioDao()
+    )
+) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(RegistroUiState())
     val uiState: StateFlow<RegistroUiState> = _uiState.asStateFlow()
 
     init {
-        val database = AppDatabase.getDatabase(application)
-        repository = UsuarioRepository(database.usuarioDao())
+        // repository injected above
     }
 
     fun onNombreChanged(v: String) = _uiState.update { it.copy(nombre = v, errorNombre = null) }
